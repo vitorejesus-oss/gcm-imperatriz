@@ -1,0 +1,25 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // progresso: só o próprio dono lê e escreve
+    match /users/{uid} {
+      allow read, delete: if request.auth != null && request.auth.uid == uid;
+      allow create, update: if request.auth != null && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['data','upd'])
+        && request.resource.data.data is string
+        && request.resource.data.data.size() < 900000;
+    }
+    // ranking: logados leem; cada um escreve só a própria linha
+    match /ranking/{uid} {
+      allow read: if request.auth != null;
+      allow delete: if request.auth != null && request.auth.uid == uid;
+      allow create, update: if request.auth != null && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['nome','dominadas','vistas','respostas','acertos','melhor','upd'])
+        && request.resource.data.nome is string && request.resource.data.nome.size() <= 30
+        && request.resource.data.dominadas is int && request.resource.data.dominadas >= 0 && request.resource.data.dominadas <= 5000
+        && request.resource.data.respostas is int && request.resource.data.acertos is int
+        && request.resource.data.acertos <= request.resource.data.respostas
+        && request.resource.data.melhor >= 0 && request.resource.data.melhor <= 100;
+    }
+  }
+}

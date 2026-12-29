@@ -1,0 +1,40 @@
+COMO LIGAR O LOGIN E O RANKING (faça no computador)
+
+Sem estes passos o site funciona, mas sem contas e sem ranking.
+
+1. FIREBASE (plano gratuito Spark, sem cartão)
+   a) Entre em console.firebase.google.com e crie um projeto.
+   b) Authentication > Método de login > ative "E-mail/senha".
+   c) Firestore Database > Criar banco de dados > modo de produção.
+   d) Na aba "Regras", apague tudo, cole o conteúdo de firestore.rules e clique em Publicar.
+      NÃO pule este passo e NÃO use o "modo de teste".
+   e) Configurações do projeto > Seus apps > ícone </> (Web) > registre o app
+      e copie o bloco firebaseConfig = { ... }.
+   (Os nomes dos menus do console podem ter mudado um pouco.)
+
+2. COLAR NO SITE
+   Abra index.html num editor de texto e procure a linha:
+
+   window.FIREBASE_CONFIG=window.FIREBASE_CONFIG||null;
+
+   Troque por (com os SEUS valores):
+
+   window.FIREBASE_CONFIG={apiKey:"...",authDomain:"...",projectId:"...",appId:"..."};
+
+3. PUBLICAR
+   a) Coloque só o index.html dentro de uma pasta.
+   b) Arraste a pasta para app.netlify.com/drop.
+   c) Crie a conta gratuita e "reivindique" (claim) o site em até 1 hora,
+      senão ele é apagado.
+   Se o login reclamar de domínio: Authentication > Configurações >
+   Domínios autorizados > adicione o endereço do Netlify.
+
+4. TESTE ANTES DE DIVULGAR
+   Crie 2 contas, responda questões, ative o ranking e veja se as duas aparecem.
+   Entre no celular e confira se o progresso veio junto.
+
+AVISOS
+- Você passa a guardar e-mails de outras pessoas. Pela LGPD, diga para que
+  usa e apague quando pedirem.
+- O ranking usa dados enviados pelo próprio navegador de cada um: dá para fraudar.
+- No iPhone, o modo silencioso pode cortar o som.
