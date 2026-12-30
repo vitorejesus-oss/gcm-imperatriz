@@ -57,6 +57,11 @@ h3{font-size:.95rem;margin:16px 0 6px;color:var(--ac)}
 #abre,#veu{display:none}
 @media(min-width:900px){body{margin-left:270px}}
 @media(max-width:899px){#lado{transform:translateX(-102%);visibility:hidden;transition:transform .2s,visibility .2s}body.menu #lado{transform:none;visibility:visible}body.menu #veu{display:block;position:fixed;inset:0;background:#0007;z-index:10}#abre{display:inline-block}}
+.txt{border:1px solid var(--ln);background:var(--bg);border-radius:10px;padding:10px 14px;line-height:1.7}.txt p{margin:6px 0 0}
+.tira{display:flex;flex-wrap:wrap;gap:8px}.qd{flex:1 1 180px;border:2px solid var(--tx);border-radius:8px;padding:8px;display:flex;flex-direction:column;justify-content:space-between;align-items:center;gap:8px}
+.bl{background:var(--card);border:1px solid var(--tx);border-radius:14px;padding:6px 10px;width:100%}.qd svg{width:72px;color:var(--tx)}
+.so{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}footer{margin:20px 0;text-align:center}footer a{color:var(--ac);display:inline-block;padding:8px 4px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style></head><body><div id="veu"></div><aside id="lado"><nav><button data-v="home">Início</button><h4>Matérias</h4><div id="mats"></div><h4>Mais</h4><button data-v="sim">Simulado</button><button data-v="err">Erros</button><button data-v="stats">Gestão</button><button data-v="taf">TAF</button><button data-v="rank">Ranking</button><button data-v="conta">Conta</button></nav></aside><main>
 <h1>GCM Imperatriz</h1><div class="top"><button id="abre" aria-label="Abrir menu">☰ Menu</button><button id="eu">👤 Entrar</button><button id="som"></button><button id="tema"></button></div><div class="m" id="cd"></div>
 
@@ -66,7 +71,7 @@ h3{font-size:.95rem;margin:16px 0 6px;color:var(--ac)}
 <circle cx="50" cy="50" r="41.5" class="tk h" pathLength="600" stroke-dasharray="3 47" transform="rotate(-90.9 50 50)"/>
 <line id="hh" class="hh" x1="50" y1="50" x2="50" y2="28"/><line id="hm" class="hm" x1="50" y1="50" x2="50" y2="18"/><line id="hs" class="hs" x1="50" y1="58" x2="50" y2="12"/><circle cx="50" cy="50" r="3" class="pin"/></svg>
 <div class="swi"><div class="m">Estudo hoje</div><b id="swt" role="timer">00:00:00</b><div class="r"><button id="swb" class="p">Iniciar</button><button id="swz">Zerar</button></div></div></div>
-<div id="v"></div></main>
+<div id="v"></div><div id="live" role="status" class="so"></div><footer class="m">Projeto pessoal de estudo. Não é site oficial da Prefeitura de Imperatriz nem da FSADU. <a href="#" data-doc="termos">Termos</a> · <a href="#" data-doc="priv">Privacidade</a></footer></main>
 <script>
 /* ===== LOGIN E RANKING: troque null pela configuração do seu projeto Firebase (ver LEIA-ME) ===== */
 window.FIREBASE_CONFIG=window.FIREBASE_CONFIG||{apiKey:"AIzaSyAizKpJvHsSOafDcqn5XY136zSNSqZZUYI",authDomain:"gcm-imperatriz.firebaseapp.com",projectId:"gcm-imperatriz",storageBucket:"gcm-imperatriz.firebasestorage.app",messagingSenderId:"447235990590",appId:"1:447235990590:web:081c784b4d46adbf4e1d6f"};
@@ -338,7 +343,7 @@ const prio=l=>mix(l).sort((a,b)=>rank(a)-rank(b));
 function rank(q){const h=S.h[id(q)];return !h?1:h.last?2:0}
 const d=new Date();$("#cd").textContent=`Prova em 04/04/2027 — faltam ${Math.max(0,Math.ceil((new Date(2027,3,4)-d)/864e5))} dias · inscrição 18/01 a 08/03 · ${Q.length+G.length} questões (contando variações)`;
 let T=null,timer=null;
-const NIVEL=q=>/Assertivas|V\/F/.test(q[2])?3:/Incorreta|Caso|Cálculo|Sequência/.test(q[2])?2:1;
+const NIVEL=q=>/Assertivas|V\/F/.test(q[2])?3:/Incorreta|Caso|Cálculo|Sequência|Texto|Tirinha/.test(q[2])?2:1;
 const item=q=>({q,o:mix(q[4]),a:null});
 function pega(){const alvo=Math.round(T.niv);let k=0;T.pool.forEach((q,i)=>{if(Math.abs(NIVEL(q)-alvo)<Math.abs(NIVEL(T.pool[k])-alvo))k=i});return item(T.pool.splice(k,1)[0])}
 function start(list,sim,nome,ult,n){clearInterval(timer);T={nome:nome||"Aleatório",ult,l:sim?list.map(item):[],pool:sim?[]:list.slice(),tot:sim?list.length:Math.min(n||list.length,list.length),niv:1,i:0,sim,end:sim?Date.now()+144e5:0,done:false};if(sim)timer=setInterval(tick,1000);else T.l.push(pega());show()}
@@ -350,6 +355,7 @@ function rec(x){const ok=x.a===x.q[4][0],k=id(x.q),h=S.h[k]||{n:0,c:0};h.n++;h.c
 function show(){V.innerHTML="";const x=T.l[T.i],q=x.q,c=el("div",null,"c"),shown=x.a!=null&&(!T.sim||T.done);
 c.append(el("div",`${T.i+1}/${T.tot} · ${M[q[0]][0]} · ${q[1]} · ${q[2]}${T.sim?"":" · Nível "+["fácil","médio","difícil"][NIVEL(q)-1]}`,"m"));
 if(T.sim&&!T.done){const t=el("div","","m");t.id="t";c.append(t)}
+const ap=apoio(q);if(ap)c.append(ap);
 q[3].split(/\s+(?=(?:I|II|III|IV|V)\.\s|\(\s\)\s|Está correto o que)/).forEach(t=>c.append(el("p",t,/^((I|II|III|IV|V)\.|\(\s\))\s/.test(t)?"af":"en")));
 x.o.forEach((o,i)=>{const b=btn("ABCDE"[i]+") "+o,()=>{if(T.done||(!T.sim&&x.a!=null))return;x.a=o;T.ask=false;if(!T.sim){rec(x);beep(o===q[4][0]);T.niv=Math.max(1,Math.min(3,T.niv+(o===q[4][0]?.5:-.5)))}show()},"o");
 if(x.a===o&&!shown)b.classList.add("sel");if(shown||T.done){if(o===q[4][0])b.classList.add("ok");else if(x.a===o)b.classList.add("no")}c.append(b)});
@@ -359,7 +365,7 @@ const r=el("div",null,"r");if(T.i)r.append(btn("Anterior",()=>{T.i--;T.ask=false
 if(T.i<T.tot-1)r.append(btn("Próxima",()=>{if(T.i+1>=T.l.length)T.l.push(pega());T.i++;T.ask=false;show()},"p"));
 if(T.sim&&!T.done)r.append(btn(T.ask?"Toque de novo para entregar":"Entregar",()=>{if(T.ask)finish();else{T.ask=true;show();}}));
 if(!T.sim&&T.i===T.tot-1)r.append(btn("Encerrar",()=>go("stats")));
-c.append(r);V.append(c);tick()}
+c.append(r);V.append(c);tick();if(x.a!=null&&!T.sim){$("#live").textContent=x.a===q[4][0]?"Certo.":"Errado.";const n=[...r.querySelectorAll("button")].find(b=>b.textContent==="Próxima");if(n)n.focus({preventScroll:true})}}
 function finish(){T.done=true;clearInterval(timer);let ok=0,by={};T.l.forEach(x=>{const m=x.q[0];by[m]=by[m]||[0,0];by[m][1]++;if(x.a===x.q[4][0]){ok++;by[m][0]++}if(x.a!=null)rec(x)});
 const pts=T.ult?ok:ok*1.25;S.sims.push({d:new Date().toLocaleDateString("pt-BR"),pts,nome:T.nome,ok,tot:T.l.length});save();beep(ok/T.l.length>=(T.ult?.5:.6));V.innerHTML="";const c=el("div",null,"c");
 c.append(el("h2",`${pts.toFixed(2).replace(".",",")} pontos (${ok}/${T.l.length})`));
@@ -369,14 +375,14 @@ c.append(btn("Corrigir questão por questão",()=>{T.i=0;show()},"p"));V.append(
 function montar(f,seed){let z=seed*7919;const rnd=()=>seed?(z=(z*48271)%2147483647)/2147483647:Math.random();let l=[];
 for(const k in f){const a=(k==="R"?Q.concat(G):Q).filter(q=>q[0]===k);for(let i=a.length-1;i>0;i--){const j=rnd()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}l=l.concat(a.slice(0,f[k][1]))}return l}
 function go(v,m,as){aba=v;ARG=[m,as];fechaMenu();document.querySelectorAll("#lado button").forEach(b=>b.classList.toggle("at",v==="assunto"?b.dataset.a===m+"|"+as:b.dataset.v===v));const vivo=T&&T.sim&&!T.done;if(!vivo){clearInterval(timer);T=null}else T.ask=false;V.innerHTML="";const c=el("div",null,"c");V.append(c);
-if(v==="materia")telaMateria(c,m);if(v==="assunto")telaAssunto(c,m,as);if(v==="home"){cartoes(c);c.append(el("h2","Treino misturado"));
+if(v==="priv"||v==="termos")telaDoc(c,v);if(v==="materia")telaMateria(c,m);if(v==="assunto")telaAssunto(c,m,as);if(v==="home"){cartoes(c);c.append(el("h2","Treino misturado"));
 const a=el("select"),b=el("select"),n=el("select");a.add(new Option("Todas as matérias",""));for(const k in M)a.add(new Option(M[k][0],k));
 b.add(new Option("Todos os estilos",""));[...new Set(Q.map(q=>q[2]))].sort().forEach(t=>b.add(new Option(t,t)));
 [10,20,40,999].forEach(k=>n.add(new Option(k===999?"Todas":k+" questões",k)));
 const r=el("div",null,"r");r.append(a,b,n,btn("Começar",()=>{const l=Q.filter(q=>(!a.value||q[0]===a.value)&&(!b.value||q[2]===b.value));if(l.length)start(prio(l),false,0,false,+n.value);else msg.textContent="Nenhuma questão com esse filtro."},"p"));const msg=el("p","","m");c.append(r,msg,el("h2",`Cálculo: ${G.length} variações`),el("p","Modelos de Raciocínio Lógico com números diferentes.","m"),btn("Treinar 20 variações",()=>start(prio(G),false,0,false,20),"p"),btn("Só as novidades de 2026",()=>start(mix(Q.filter(q=>q[1].includes("2026"))),false)))}
-if(v==="sim"){if(vivo)c.append(btn("Continuar simulado em andamento",()=>show(),"p"));c.append(el("h2","Simulado no formato da prova"),el("p","80 questões · 4 horas · Português 15, Informática 10, Lógica 7, Imperatriz 8, Específicos 40. Sem correção até entregar. Você pode trocar de aba e voltar (o relógio continua), mas começar um treino ou fechar a página descarta o simulado."),btn(vivo?"Descartar e iniciar outro":"Iniciar simulado",()=>{let l=[];for(const k in M)l=l.concat(mix((k==="R"?Q.concat(G):Q).filter(q=>q[0]===k)).slice(0,M[k][1]));start(l,true)},"p"))}
+if(v==="sim"){if(vivo)c.append(btn("Continuar simulado em andamento",()=>show(),"p"));c.append(el("h2","Simulado no formato da prova"),el("p","80 questões · 4 horas · Português 15, Informática 10, Lógica 7, Imperatriz 8, Específicos 40. Sem correção até entregar. Você pode trocar de aba e voltar (o relógio continua), mas começar um treino ou fechar a página descarta o simulado."),btn(vivo?"Descartar e iniciar outro":"Iniciar simulado",()=>{let l=[];for(const k in M)l=l.concat(mix((k==="R"?Q.concat(G):Q).filter(q=>q[0]===k)).slice(0,M[k][1]));start(comTexto(l,Math.random()*1000|0),true)},"p"))}
 if(v==="sim"){const sel=el("select");for(let n=1;n<=100;n++)sel.add(new Option("Simulado "+n+(S.sims.some(x=>x.nome==="Simulado "+n)?" ✔":""),n));
-const r=el("div",null,"r");r.append(sel,btn("Fazer este simulado",()=>start(montar(M,+sel.value),true,"Simulado "+sel.value),"p"));
+const r=el("div",null,"r");r.append(sel,btn("Fazer este simulado",()=>start(comTexto(montar(M,+sel.value),+sel.value),true,"Simulado "+sel.value),"p"));
 c.append(el("h2","100 simulados numerados"),el("p","80 questões cada. As questões se repetem entre eles.","m"),r,
 el("h2","Formato da última prova (18/11/2018)"),el("p","70 questões, 4 horas, mínimo de 50%: Português 15, Raciocínio Lógico 5, Informática 10, Específicos 40. Usa questões deste banco, não as originais da FSADU.","m"),
 btn("Fazer no formato de 2018",()=>start(montar({P:[0,15],R:[0,5],I:[0,10],E:[0,40]}),true,"Formato 2018",true),"p"))}
@@ -460,15 +466,16 @@ function campo(c,rot,tipo,ac){const l=el("label",rot,"lb"),i=el("input");i.type=
 function conta(c){const av=el("p","","m");av.id="av";av.setAttribute("role","status");
 if(!FB){c.append(el("h2","Conta e ranking"),el("p",window.FIREBASE_CONFIG?"Não consegui carregar o serviço de login. Confira a internet e recarregue.":"Login e ranking ainda não foram ligados nesta cópia do site. O treino, a gestão e o TAF funcionam normalmente e ficam salvos neste aparelho."),el("p","Para o dono do site: siga o arquivo LEIA-ME (criar o projeto no Firebase, colar a configuração e publicar).","m"));return}
 if(!U){c.append(el("h2","Entrar ou criar conta"));const nome=campo(c,"Apelido (só para criar conta; aparece no ranking)","text","nickname"),em=campo(c,"E-mail","email","email"),se=campo(c,"Senha","password","current-password");nome.maxLength=30;
+const lc=el("label",null,"ck"),ac=el("input");ac.type="checkbox";lc.append(ac," Tenho 18 anos ou mais e aceito os Termos e a Política de privacidade (para criar conta)");c.append(lc);const lk=el("div",null,"r");lk.append(btn("Ler os Termos",()=>go("termos"),"mini"),btn("Ler a Privacidade",()=>go("priv"),"mini"));c.append(lk);
 const r=el("div",null,"r");r.append(btn("Entrar",()=>FB.auth.signInWithEmailAndPassword(em.value.trim(),se.value).catch(erro),"p"),
-btn("Criar conta",async()=>{if(!nome.value.trim())return aviso("Escolha um apelido.");try{const x=await FB.auth.createUserWithEmailAndPassword(em.value.trim(),se.value);await x.user.updateProfile({displayName:nome.value.trim().slice(0,30)});quem();go("conta")}catch(e){erro(e)}}),
+btn("Criar conta",async()=>{if(!nome.value.trim())return aviso("Escolha um apelido.");if(!ac.checked)return aviso("Para criar a conta, marque que aceita os Termos e a Privacidade.");try{const x=await FB.auth.createUserWithEmailAndPassword(em.value.trim(),se.value);await x.user.updateProfile({displayName:nome.value.trim().slice(0,30)});quem();go("conta")}catch(e){erro(e)}}),
 btn("Esqueci a senha",()=>FB.auth.sendPasswordResetEmail(em.value.trim()).then(()=>aviso("Se o e-mail tiver conta, o link foi enviado.")).catch(erro)));
 c.append(r,av,el("p","Guardamos seu e-mail (no Firebase), seu apelido e seu progresso, incluindo os registros do TAF. No ranking aparecem só o apelido e os números de estudo.","m"));return}
 c.append(el("h2",U.displayName||"Sua conta"),el("p",U.email||"","m"));
 const l=el("label",null,"ck"),k=el("input");k.type="checkbox";k.checked=!!S.rank;k.onchange=async()=>{S.rank=k.checked;save();await enviar();go("conta")};l.append(k," Aparecer no ranking com meu apelido");c.append(l);
 const anon=ler("gcm");if(Object.keys(anon.h).length)c.append(btn("Importar progresso feito sem conta neste aparelho",()=>{S=junta(S,anon);save();aviso("Progresso importado.")}));
 c.append(btn("Sair",async()=>{await enviar();FB.auth.signOut()}),btn("Apagar minha conta",async e=>{const b=e.target;if(!b.dataset.ok){b.dataset.ok=1;b.textContent="Toque de novo para apagar tudo";return}
-try{pronto=false;clearTimeout(sy);const uid=U.uid;await FB.db.collection("ranking").doc(uid).delete();await FB.db.collection("users").doc(uid).delete();await U.delete();try{localStorage.removeItem("gcm_"+uid)}catch(x){}}catch(x){pronto=true;erro(x)}}),av)}
+try{pronto=false;clearTimeout(sy);const uid=U.uid;await FB.db.collection("ranking").doc(uid).delete();await FB.db.collection("users").doc(uid).delete();await U.delete();try{localStorage.removeItem("gcm_"+uid)}catch(x){}}catch(x){pronto=true;if(x&&x.code==="auth/requires-recent-login")aviso("Por segurança, toque em Sair, entre de novo e apague a conta.");else erro(x)}}),av)}
 async function ranking(c){c.append(el("h2","Ranking"),el("p","Ordenado por questões dominadas (último resultado certo). Os números são enviados pelo aparelho de cada um: é motivação, não é prova.","m"));
 if(!FB||!U){c.append(el("p",FB?"Entre na sua conta para ver o ranking.":"O ranking só funciona na versão do site com login ligado."),btn("Ir para a conta",()=>go("conta"),"p"));return}
 const box=el("div",null,"tb");box.append(el("p","Carregando…"));c.append(box);try{await enviar();const q=await FB.db.collection("ranking").orderBy("dominadas","desc").limit(50).get();box.innerHTML="";if(q.empty){box.append(el("p","Ninguém no ranking ainda. Ative na aba Conta."));return}
@@ -509,5 +516,61 @@ const r=el("div",null,"r");[10,20].filter(n=>n<l.length).forEach(n=>r.append(btn
 function cartoes(c){c.append(el("h2","Escolha a matéria"));const g=el("div",null,"mats");for(const k in M){const b=btn("",()=>go("materia",k),"as");b.append(el("span",M[k][0]),el("span",`${M[k][1]} na prova`,"m"));g.append(b)}c.append(g)}
 function menu(){const box=$("#mats");for(const k in M){const d=el("details"),s=el("summary",k==="M"?"Imperatriz":M[k][0]);d.append(s,btn("Ver tudo",()=>go("materia",k),"sm"));for(const[g,as]of grupos(k)){d.append(el("div",g,"gr"));as.forEach(a=>{const b=btn(a,()=>go("assunto",k,a),"sm");b.dataset.a=k+"|"+a;d.append(b)})}box.append(d)}
 $("#abre").onclick=()=>document.body.classList.toggle("menu");$("#veu").onclick=fechaMenu;addEventListener("keydown",e=>{if(e.key==="Escape")fechaMenu()})}
-menu();go("home");ligar();
+/* ===== Textos e tirinhas autorais ===== */
+const TXT={
+praca:["A praça","Durante anos, a pracinha do bairro foi lugar de passagem apressada. Depois que os moradores pintaram os bancos e a prefeitura trocou as lâmpadas, as crianças voltaram, e com elas os vendedores de picolé. O policiamento não aumentou. Mesmo assim, as queixas de furto diminuíram. Talvez a melhor vigilância de um lugar sejam os olhos de quem gosta dele."],
+pressa:["A pressa","Respondemos mensagens no sinal vermelho, almoçamos olhando a tela e chamamos isso de ganhar tempo. Ganhar para quê? O minuto poupado não vai para o descanso nem para os amigos: vai para outra mensagem. Somos como quem corre numa esteira, suado e orgulhoso, sem sair do lugar."],
+agua:["Aviso à população","A distribuição de água será interrompida nesta quinta-feira, das 8h às 17h, para a troca de uma tubulação. Recomenda-se armazenar apenas o necessário para o período. Recipientes devem permanecer tampados. Caso o serviço não seja restabelecido até as 20h, o morador deve registrar o chamado na central de atendimento."],
+guarda:["Perto","O guarda que conhece o nome do porteiro, o horário da saída da escola e o buraco que alaga a esquina não está perdendo tempo com conversa. Está reunindo aquilo que nenhuma câmera entrega: contexto. A câmera registra que um homem está parado no portão; quem é da rua sabe que ele espera a filha."],
+leitura:["Ler devagar","Há quem meça a leitura em páginas por hora, como se livro fosse estrada. Mas um parágrafo relido três vezes pode valer mais que um capítulo atravessado. Não se trata de defender a lentidão por si mesma: um manual de liquidificador não pede meditação. O ritmo bom é o que o texto exige e o leitor, atento, concede."]};
+const TIRAS={
+silencio:["A prova",[["Léo","Estudei a noite inteira!",0],["Bia","Que ótimo! E o que você aprendeu?",1],["Léo","Que o café acaba às três da manhã.",0]]],
+treino:["O treino",[["Bia","Já começou a treinar para o TAF?",1],["Léo","Claro! Ontem assisti a dois vídeos de corrida.",0],["Bia","Então suas pálpebras estão ótimas.",1]]]};
+const TQ=(k,a,en,ops,ex,tira)=>{const q=["P",a,tira?"Tirinha":"Texto",(tira?`Tirinha “${TIRAS[k][0]}”`:`Texto “${TXT[k][0]}”`)+": "+en,ops,ex];q.tx=tira?null:k;q.tira=tira?k:null;Q.push(q)};
+TQ("praca","Interpretação","a ideia central é que",["a convivência e o cuidado com o espaço podem contribuir para a segurança.","o aumento do policiamento reduziu os furtos na praça.","a pintura dos bancos eliminou a criminalidade do bairro.","os vendedores passaram a fazer a vigilância remunerada do local.","a prefeitura resolveu sozinha o problema da praça."],"O texto liga a queda das queixas ao uso e ao afeto pelo lugar, sem falar em eliminar o crime.");
+TQ("praca","Interpretação","o uso de “Talvez” na última frase",["apresenta a conclusão como uma hipótese, sem afirmá-la como certa.","nega que os moradores gostem da praça.","indica que as queixas de furto aumentaram.","prova cientificamente a relação de causa e efeito.","introduz uma ordem dirigida aos moradores."],"“Talvez” modaliza: o autor sugere, não garante.");
+TQ("praca","Coesão","em “com elas os vendedores de picolé”, o pronome “elas” retoma",["as crianças.","as lâmpadas.","as queixas.","os moradores.","a pracinha e a prefeitura."],"É anáfora: “elas” retoma “as crianças”.");
+TQ("praca","Coesão","a expressão “Mesmo assim” estabelece relação de",["oposição a uma expectativa criada antes.","causa do aumento do policiamento.","finalidade da troca de lâmpadas.","condição para a volta das crianças.","tempo simultâneo entre duas pinturas."],"Esperava-se que sem mais policiamento os furtos não caíssem.");
+TQ("pressa","Interpretação","o autor critica principalmente",["a ilusão de que fazer tudo depressa significa aproveitar melhor o tempo.","o uso de celulares apenas por motoristas.","a prática de exercícios em esteiras.","a falta de internet durante o almoço.","quem reserva tempo para os amigos."],"O tempo “poupado” só vira mais tarefa.");
+TQ("pressa","Figuras de linguagem","em “Somos como quem corre numa esteira”, há",["comparação.","metonímia.","eufemismo.","onomatopeia.","antítese."],"Há o conectivo comparativo “como”.");
+TQ("pressa","Interpretação","a pergunta “Ganhar para quê?”",["questiona o sentido da economia de tempo e prepara o argumento seguinte.","pede ao leitor uma informação que o autor desconhece.","demonstra que o autor concorda com a pressa.","encerra o texto sem apresentar resposta.","muda o assunto para ganhos financeiros."],"É uma pergunta retórica, respondida logo depois.");
+TQ("agua","Tipologia","no trecho predomina a intenção de informar e orientar. A marca da orientação aparece em",["“Recipientes devem permanecer tampados”.","“A distribuição de água será interrompida”.","“para a troca de uma tubulação”.","“nesta quinta-feira”.","“das 8h às 17h”."],"“Devem permanecer” orienta a ação do leitor (traço injuntivo).");
+TQ("agua","Interpretação","de acordo com o aviso, o morador deve registrar chamado se",["a água não tiver voltado até as 20h.","a água for interrompida às 8h.","o serviço voltar às 17h.","faltar recipiente para armazenar água.","a tubulação for trocada na quinta-feira."],"O prazo para reclamar é 20h, não 17h.");
+TQ("agua","Semântica","a palavra “restabelecido” pode ser substituída, sem mudar o sentido, por",["retomado.","ampliado.","cobrado.","suspenso.","examinado."],"Restabelecer o serviço é retomá-lo.");
+TQ("guarda","Interpretação","segundo o texto, a conversa do guarda com a comunidade",["ajuda a interpretar situações que uma imagem isolada não explica.","substitui totalmente o uso de câmeras.","atrapalha o cumprimento das funções dele.","serve para que ele descubra defeitos nas câmeras.","é útil somente na saída da escola."],"A palavra-chave é “contexto”. O texto não manda retirar as câmeras.");
+TQ("guarda","Pontuação","em “aquilo que nenhuma câmera entrega: contexto”, os dois-pontos",["introduzem um esclarecimento do que foi anunciado.","separam o sujeito do verbo.","marcam a fala de um personagem.","indicam uma enumeração de várias câmeras.","assinalam uma pergunta indireta."],"Depois dos dois-pontos vem a explicação de “aquilo”.");
+TQ("leitura","Interpretação","o autor defende que o ritmo de leitura",["deve se ajustar às exigências de cada texto.","deve ser sempre o mais lento possível.","deve ser medido em páginas por hora.","é igual para manuais e obras complexas.","não depende da atenção do leitor."],"Ele recusa tanto a pressa quanto a lentidão “por si mesma”.");
+TQ("leitura","Interpretação","a referência ao manual de liquidificador serve para",["evitar que se entenda a tese como elogio da lentidão em qualquer caso.","recomendar a leitura de manuais no lugar de livros.","provar que manuais são mais difíceis que romances.","criticar quem compra eletrodomésticos.","mostrar que o autor não lê instruções."],"É uma ressalva que delimita a tese.");
+TQ("leitura","Figuras de linguagem","a expressão “capítulo atravessado” sugere uma leitura",["feita depressa, sem aprofundamento.","interrompida logo na primeira linha.","realizada durante uma viagem de carro.","feita em voz alta.","repetida três vezes."],"“Atravessar” é passar por cima, sem se deter; opõe-se a reler.");
+TQ("silencio","Interpretação","o humor vem de",["a resposta final quebrar a expectativa de que Léo citaria um conteúdo estudado.","Bia não acreditar que existe café.","Léo afirmar que dormiu cedo.","Bia pedir a Léo que pare de estudar.","o café ter sido usado como tema da prova."],"Esperava-se matéria de prova; vem uma “descoberta” banal.",true);
+TQ("silencio","Interpretação","pela última fala, pode-se inferir que Léo",["ficou acordado até tarde, mas talvez tenha aprendido pouco.","domina todo o conteúdo da prova.","não bebe café quando estuda.","foi dormir antes das três.","ensinou Bia a preparar café."],"Ele confunde ficar acordado com aprender.",true);
+TQ("treino","Interpretação","em “Então suas pálpebras estão ótimas”, Bia usa",["ironia, para mostrar que assistir a vídeos não é treinar.","elogio sincero ao condicionamento de Léo.","linguagem técnica da medicina esportiva.","uma ordem para que Léo feche os olhos.","um eufemismo para uma lesão na corrida."],"Só os olhos “se exercitaram”.",true);
+TQ("treino","Coesão","na segunda fala da tirinha, “Claro!” indica que Léo",["responde afirmativamente, embora o exemplo depois desminta o treino.","recusa-se a responder.","pede esclarecimento sobre o TAF.","discorda de que vídeos existam.","reconhece que ainda não começou."],"O efeito cômico está no contraste entre o “Claro!” e o que ele fez.",true);
+function boneco(v){const s=document.createElementNS("http://www.w3.org/2000/svg","svg");s.setAttribute("viewBox","0 0 80 90");s.setAttribute("aria-hidden","true");
+s.innerHTML=`<circle cx="40" cy="28" r="20" fill="#ffd9b0" stroke="currentColor" stroke-width="2.5"/>${v?'<path d="M20 28Q18 4 40 6Q62 4 60 28Q50 14 40 14T20 28" fill="#6b3b1f"/><circle cx="62" cy="14" r="8" fill="#6b3b1f"/>':'<path d="M21 22Q24 4 40 7Q58 5 59 22Q48 12 21 22" fill="#2f2620"/>'}<circle cx="33" cy="28" r="2.5" fill="#222"/><circle cx="47" cy="28" r="2.5" fill="#222"/><path d="M33 37Q40 ${v?43:40} 47 37" fill="none" stroke="#222" stroke-width="2"/><path d="M14 90Q16 52 40 52T66 90Z" fill="${v?"#f2a764":"#7ca6c9"}" stroke="currentColor" stroke-width="2.5"/>`;return s}
+function apoio(q){if(q.tx){const d=el("div",null,"txt");d.append(el("b",TXT[q.tx][0]),el("p",TXT[q.tx][1]));return d}
+if(q.tira){const d=el("div",null,"tira");TIRAS[q.tira][1].forEach(([n,f,v])=>{const p=el("div",null,"qd");const b=el("div",null,"bl");b.append(el("b",n+": "),document.createTextNode(f));p.append(b,boneco(v));d.append(p)});return d}return null}
+function comTexto(l,s){const t=Q.filter(q=>(q.tx||q.tira)&&!l.includes(q));let k=0;const passo=7;for(let i=0;i<l.length&&k<5;i++)if(l[i][0]==="P"){l[i]=t[(s*5+k*passo)%t.length];k++}return l}
+$("#cd").textContent=$("#cd").textContent.replace(/\d+ questões/,(Q.length+G.length)+" questões");
+/* ===== Privacidade, termos e avisos ===== */
+const CONTATO=""; /* e-mail para pedidos sobre dados */
+const fale=CONTATO?`Escreva para ${CONTATO}.`:"Fale com a pessoa que te enviou o link (responsável: dono do repositório vitorejesus-oss no GitHub).";
+const DOCS={priv:["Política de privacidade",[
+["Quem responde","Este é um projeto pessoal de estudo, gratuito, sem empresa por trás. "+fale],
+["Sem conta","O progresso, o tempo de estudo e o TAF ficam guardados só no seu navegador."],
+["Com conta","Guardamos e-mail, apelido, respostas e progresso, tempo de estudo, simulados, registros do TAF e o sexo escolhido para as metas físicas. A senha é tratada pelo Firebase: o responsável pelo site não a vê."],
+["Para quê","Para você entrar em outro aparelho sem perder o progresso e, se marcar a opção, aparecer no ranking. Não vendemos dados nem usamos para propaganda."],
+["Ranking","É opcional e começa desligado. Quem está logado vê seu apelido, questões dominadas e vistas, respostas, acertos e melhor simulado. Não use seu nome completo se não quiser ser identificado."],
+["Quem mais recebe dados","O Google (Firebase: login e banco de dados) e o GitHub (hospedagem) recebem dados técnicos, como o endereço IP. O Firebase pode tratar dados fora do Brasil. As aulas são links que abrem o YouTube, com as regras dele."],
+["Cookies e rastreio","Não há anúncios nem estatística de visitantes (Analytics). O site usa o armazenamento do navegador apenas para funcionar: progresso, tema, som e login."],
+["Seus direitos","Pela LGPD (Lei 13.709/2018) você pode pedir acesso, correção e exclusão dos dados. Para apagar: aba Conta, Apagar minha conta. Cópias de segurança do Google podem levar algum tempo para sumir. Você também pode reclamar à ANPD."]]],
+termos:["Termos de uso",[
+["O que é","Banco de questões gratuito para estudo. NÃO é site oficial da Prefeitura de Imperatriz nem da banca FSADU."],
+["Sem garantia","Questões e gabaritos podem ter erros ou estar desatualizados. Confira sempre o edital, a lei e os comunicados oficiais. Não há promessa de aprovação."],
+["Treino físico","As metas do TAF não são orientação médica nem plano de treino. Procure um profissional antes de se exercitar."],
+["Conta","Só para maiores de 18 anos. Use um e-mail seu e não use apelido ofensivo ou que se passe por outra pessoa."],
+["Ranking","É só motivação. Contas com fraude ou abuso podem ser removidas."],
+["Mudanças","O site pode mudar ou sair do ar sem aviso. Use o backup na aba Gestão."]]]};
+function telaDoc(c,k){const[t,l]=DOCS[k];c.append(el("h2",t),el("p","Atualizado em 30/12/2026.","m"));l.forEach(([h,p])=>c.append(el("h3",h),el("p",p)))}
+document.querySelectorAll("[data-doc]").forEach(a=>a.onclick=e=>{e.preventDefault();go(a.dataset.doc);scrollTo(0,0)});document.querySelectorAll("#v select").forEach(s=>s.setAttribute("aria-label","Filtro"));menu();go("home");ligar();
 </script></body></html>
