@@ -338,24 +338,27 @@ const prio=l=>mix(l).sort((a,b)=>rank(a)-rank(b));
 function rank(q){const h=S.h[id(q)];return !h?1:h.last?2:0}
 const d=new Date();$("#cd").textContent=`Prova em 04/04/2027 — faltam ${Math.max(0,Math.ceil((new Date(2027,3,4)-d)/864e5))} dias · inscrição 18/01 a 08/03 · ${Q.length+G.length} questões (contando variações)`;
 let T=null,timer=null;
-function start(list,sim,nome,ult){clearInterval(timer);T={nome:nome||"Aleatório",ult,l:list.map(q=>({q,o:mix(q[4]),a:null})),i:0,sim,end:sim?Date.now()+144e5:0,done:false};if(sim)timer=setInterval(tick,1000);show()}
+const NIVEL=q=>/Assertivas|V\/F/.test(q[2])?3:/Incorreta|Caso|Cálculo|Sequência/.test(q[2])?2:1;
+const item=q=>({q,o:mix(q[4]),a:null});
+function pega(){const alvo=Math.round(T.niv);let k=0;T.pool.forEach((q,i)=>{if(Math.abs(NIVEL(q)-alvo)<Math.abs(NIVEL(T.pool[k])-alvo))k=i});return item(T.pool.splice(k,1)[0])}
+function start(list,sim,nome,ult,n){clearInterval(timer);T={nome:nome||"Aleatório",ult,l:sim?list.map(item):[],pool:sim?[]:list.slice(),tot:sim?list.length:Math.min(n||list.length,list.length),niv:1,i:0,sim,end:sim?Date.now()+144e5:0,done:false};if(sim)timer=setInterval(tick,1000);else T.l.push(pega());show()}
 function tick(){if(!T||!T.sim||T.done)return;const s=Math.max(0,(T.end-Date.now())/1000|0),e=$("#t");if(e)e.textContent=`${s/3600|0}h ${String(s/60%60|0).padStart(2,"0")}m ${String(s%60).padStart(2,"0")}s`;if(!s)finish()}
 
 function el(t,txt,cls){const e=document.createElement(t);if(txt!=null)e.textContent=txt;if(cls)e.className=cls;return e}
 function btn(txt,fn,cls){const b=el("button",txt,cls);b.onclick=fn;return b}
 function rec(x){const ok=x.a===x.q[4][0],k=id(x.q),h=S.h[k]||{n:0,c:0};h.n++;h.c+=ok;h.last=ok;S.h[k]=h;save()}
 function show(){V.innerHTML="";const x=T.l[T.i],q=x.q,c=el("div",null,"c"),shown=x.a!=null&&(!T.sim||T.done);
-c.append(el("div",`${T.i+1}/${T.l.length} · ${M[q[0]][0]} · ${q[1]} · ${q[2]}`,"m"));
+c.append(el("div",`${T.i+1}/${T.tot} · ${M[q[0]][0]} · ${q[1]} · ${q[2]}${T.sim?"":" · Nível "+["fácil","médio","difícil"][NIVEL(q)-1]}`,"m"));
 if(T.sim&&!T.done){const t=el("div","","m");t.id="t";c.append(t)}
 q[3].split(/\s+(?=(?:I|II|III|IV|V)\.\s|\(\s\)\s|Está correto o que)/).forEach(t=>c.append(el("p",t,/^((I|II|III|IV|V)\.|\(\s\))\s/.test(t)?"af":"en")));
-x.o.forEach((o,i)=>{const b=btn("ABCDE"[i]+") "+o,()=>{if(T.done||(!T.sim&&x.a!=null))return;x.a=o;T.ask=false;if(!T.sim){rec(x);beep(o===q[4][0])}show()},"o");
+x.o.forEach((o,i)=>{const b=btn("ABCDE"[i]+") "+o,()=>{if(T.done||(!T.sim&&x.a!=null))return;x.a=o;T.ask=false;if(!T.sim){rec(x);beep(o===q[4][0]);T.niv=Math.max(1,Math.min(3,T.niv+(o===q[4][0]?.5:-.5)))}show()},"o");
 if(x.a===o&&!shown)b.classList.add("sel");if(shown||T.done){if(o===q[4][0])b.classList.add("ok");else if(x.a===o)b.classList.add("no")}c.append(b)});
 if(shown||T.done)c.append(el("p",(x.a===q[4][0]?"✔ Certo. ":x.a==null?"Em branco. ":"✘ Errado. ")+q[5]));
 if(!T.sim||T.done)c.append(aulas(q[1]));
 const r=el("div",null,"r");if(T.i)r.append(btn("Anterior",()=>{T.i--;T.ask=false;show()}));
-if(T.i<T.l.length-1)r.append(btn("Próxima",()=>{T.i++;T.ask=false;show()},"p"));
+if(T.i<T.tot-1)r.append(btn("Próxima",()=>{if(T.i+1>=T.l.length)T.l.push(pega());T.i++;T.ask=false;show()},"p"));
 if(T.sim&&!T.done)r.append(btn(T.ask?"Toque de novo para entregar":"Entregar",()=>{if(T.ask)finish();else{T.ask=true;show();}}));
-if(!T.sim&&T.i===T.l.length-1)r.append(btn("Encerrar",()=>go("stats")));
+if(!T.sim&&T.i===T.tot-1)r.append(btn("Encerrar",()=>go("stats")));
 c.append(r);V.append(c);tick()}
 function finish(){T.done=true;clearInterval(timer);let ok=0,by={};T.l.forEach(x=>{const m=x.q[0];by[m]=by[m]||[0,0];by[m][1]++;if(x.a===x.q[4][0]){ok++;by[m][0]++}if(x.a!=null)rec(x)});
 const pts=T.ult?ok:ok*1.25;S.sims.push({d:new Date().toLocaleDateString("pt-BR"),pts,nome:T.nome,ok,tot:T.l.length});save();beep(ok/T.l.length>=(T.ult?.5:.6));V.innerHTML="";const c=el("div",null,"c");
@@ -370,7 +373,7 @@ if(v==="materia")telaMateria(c,m);if(v==="assunto")telaAssunto(c,m,as);if(v==="h
 const a=el("select"),b=el("select"),n=el("select");a.add(new Option("Todas as matérias",""));for(const k in M)a.add(new Option(M[k][0],k));
 b.add(new Option("Todos os estilos",""));[...new Set(Q.map(q=>q[2]))].sort().forEach(t=>b.add(new Option(t,t)));
 [10,20,40,999].forEach(k=>n.add(new Option(k===999?"Todas":k+" questões",k)));
-const r=el("div",null,"r");r.append(a,b,n,btn("Começar",()=>{const l=Q.filter(q=>(!a.value||q[0]===a.value)&&(!b.value||q[2]===b.value));if(l.length)start(prio(l).slice(0,+n.value),false);else msg.textContent="Nenhuma questão com esse filtro."},"p"));const msg=el("p","","m");c.append(r,msg,el("h2",`Cálculo: ${G.length} variações`),el("p","Modelos de Raciocínio Lógico com números diferentes.","m"),btn("Treinar 20 variações",()=>start(prio(G).slice(0,20),false),"p"),btn("Só as novidades de 2026",()=>start(mix(Q.filter(q=>q[1].includes("2026"))),false)))}
+const r=el("div",null,"r");r.append(a,b,n,btn("Começar",()=>{const l=Q.filter(q=>(!a.value||q[0]===a.value)&&(!b.value||q[2]===b.value));if(l.length)start(prio(l),false,0,false,+n.value);else msg.textContent="Nenhuma questão com esse filtro."},"p"));const msg=el("p","","m");c.append(r,msg,el("h2",`Cálculo: ${G.length} variações`),el("p","Modelos de Raciocínio Lógico com números diferentes.","m"),btn("Treinar 20 variações",()=>start(prio(G),false,0,false,20),"p"),btn("Só as novidades de 2026",()=>start(mix(Q.filter(q=>q[1].includes("2026"))),false)))}
 if(v==="sim"){if(vivo)c.append(btn("Continuar simulado em andamento",()=>show(),"p"));c.append(el("h2","Simulado no formato da prova"),el("p","80 questões · 4 horas · Português 15, Informática 10, Lógica 7, Imperatriz 8, Específicos 40. Sem correção até entregar. Você pode trocar de aba e voltar (o relógio continua), mas começar um treino ou fechar a página descarta o simulado."),btn(vivo?"Descartar e iniciar outro":"Iniciar simulado",()=>{let l=[];for(const k in M)l=l.concat(mix((k==="R"?Q.concat(G):Q).filter(q=>q[0]===k)).slice(0,M[k][1]));start(l,true)},"p"))}
 if(v==="sim"){const sel=el("select");for(let n=1;n<=100;n++)sel.add(new Option("Simulado "+n+(S.sims.some(x=>x.nome==="Simulado "+n)?" ✔":""),n));
 const r=el("div",null,"r");r.append(sel,btn("Fazer este simulado",()=>start(montar(M,+sel.value),true,"Simulado "+sel.value),"p"));
@@ -426,7 +429,7 @@ for(const k in M){const l=L.filter(o=>o.m===k),w=l.reduce((a,o)=>a+Math.min(20,o
 c.append(el("p",`Índice de preparo: ${Math.round(nota)} de 100. Não é previsão de nota: mede só quanto deste banco você domina. A linha de corte do edital é 60; para ser chamado é preciso bem mais.`,"m"));
 c.append(el("h2","Onde você mais perde pontos"),el("p","Ordenado pelo peso da matéria e pelo que falta dominar.","m"));
 const peso=o=>{const l=L.filter(x=>x.m===o.m).length;return M[o.m][1]/l*(100-o.dom)};
-const lista=el("div");const desenha=todos=>{lista.innerHTML="";L.slice().sort((a,b)=>peso(b)-peso(a)).slice(0,todos?999:10).forEach(o=>{const d=el("div",null,"it");d.append(el("b",`${o.a} — ${o.niv}`),barra(o.dom),el("div",`${M[o.m][0]} · vistas ${o.v}/${o.tot} · acerto ${o.n?Math.round(100*o.c/o.n)+"%":"—"}`,"m"),btn("Treinar 10",()=>start(prio(Q.concat(G).filter(q=>q[0]===o.m&&q[1]===o.a)).slice(0,10),false),"mini"),aulas(o.a));lista.append(d)});if(!todos)lista.append(btn(`Ver todos os ${L.length} assuntos`,()=>desenha(true)))};desenha(false);c.append(lista);
+const lista=el("div");const desenha=todos=>{lista.innerHTML="";L.slice().sort((a,b)=>peso(b)-peso(a)).slice(0,todos?999:10).forEach(o=>{const d=el("div",null,"it");d.append(el("b",`${o.a} — ${o.niv}`),barra(o.dom),el("div",`${M[o.m][0]} · vistas ${o.v}/${o.tot} · acerto ${o.n?Math.round(100*o.c/o.n)+"%":"—"}`,"m"),btn("Treinar 10",()=>start(prio(Q.concat(G).filter(q=>q[0]===o.m&&q[1]===o.a)),false,0,false,10),"mini"),aulas(o.a));lista.append(d)});if(!todos)lista.append(btn(`Ver todos os ${L.length} assuntos`,()=>desenha(true)))};desenha(false);c.append(lista);
 c.append(el("h2","Domínio físico (TAF)"));tafResumo(c);
 if(S.sims.length){c.append(el("h2","Últimos simulados"));S.sims.slice(-10).reverse().forEach(s=>c.append(el("div",`${s.nome||"Simulado"} · ${s.d}: ${s.pts} pts`)))}
 const i=el("input");i.placeholder="Backup: cole aqui para restaurar";i.setAttribute("aria-label","Backup");const msg=el("p","","m");
@@ -502,7 +505,7 @@ function telaAssunto(c,m,a){const l=doTema(m,a),o=porAssunto().find(x=>x.m===m&&
 c.append(btn("← "+M[m][0],()=>go("materia",m),"mini"),el("h2",a),el("p",`${l.length} questões · domínio ${o.dom}% (${o.niv})`,"m"),barra(o.dom));
 if(l.length<20)c.append(el("p","Poucas questões neste assunto: complete o estudo com aula e provas anteriores.","m"));
 if(vivo)c.append(el("p","Há um simulado em andamento. Começar um treino descarta o simulado.","m"));
-const r=el("div",null,"r");[10,20].filter(n=>n<l.length).forEach(n=>r.append(btn(n+" questões",()=>start(prio(l).slice(0,n),false),"p")));r.append(btn(`Todas (${l.length})`,()=>start(prio(l),false),l.length>10?"":"p"));c.append(r,aulas(a))}
+const r=el("div",null,"r");[10,20].filter(n=>n<l.length).forEach(n=>r.append(btn(n+" questões",()=>start(prio(l),false,0,false,n),"p")));r.append(btn(`Todas (${l.length})`,()=>start(prio(l),false),l.length>10?"":"p"));c.append(r,aulas(a))}
 function cartoes(c){c.append(el("h2","Escolha a matéria"));const g=el("div",null,"mats");for(const k in M){const b=btn("",()=>go("materia",k),"as");b.append(el("span",M[k][0]),el("span",`${M[k][1]} na prova`,"m"));g.append(b)}c.append(g)}
 function menu(){const box=$("#mats");for(const k in M){const d=el("details"),s=el("summary",k==="M"?"Imperatriz":M[k][0]);d.append(s,btn("Ver tudo",()=>go("materia",k),"sm"));for(const[g,as]of grupos(k)){d.append(el("div",g,"gr"));as.forEach(a=>{const b=btn(a,()=>go("assunto",k,a),"sm");b.dataset.a=k+"|"+a;d.append(b)})}box.append(d)}
 $("#abre").onclick=()=>document.body.classList.toggle("menu");$("#veu").onclick=fechaMenu;addEventListener("keydown",e=>{if(e.key==="Escape")fechaMenu()})}
