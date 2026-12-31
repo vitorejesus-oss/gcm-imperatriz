@@ -1,0 +1,2 @@
+/* ===== LOGIN E RANKING: troque null pela configuração do seu projeto Firebase (ver LEIA-ME) ===== */
+window.FIREBASE_CONFIG=window.FIREBASE_CONFIG||{apiKey:"AIzaSyAizKpJvHsSOafDcqn5XY136zSNSqZZUYI",authDomain:"gcm-imperatriz.firebaseapp.com",projectId:"gcm-imperatriz",storageBucket:"gcm-imperatriz.firebasestorage.app",messagingSenderId:"447235990590",appId:"1:447235990590:web:081c784b4d46adbf4e1d6f"};
