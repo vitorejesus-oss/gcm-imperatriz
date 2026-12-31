@@ -553,7 +553,7 @@ if(q.tira){const d=el("div",null,"tira");TIRAS[q.tira][1].forEach(([n,f,v])=>{co
 function comTexto(l,s){const t=Q.filter(q=>(q.tx||q.tira)&&!l.includes(q));let k=0;const passo=7;for(let i=0;i<l.length&&k<5;i++)if(l[i][0]==="P"){l[i]=t[(s*5+k*passo)%t.length];k++}return l}
 $("#cd").textContent=$("#cd").textContent.replace(/\d+ questões/,(Q.length+G.length)+" questões");
 /* ===== Privacidade, termos e avisos ===== */
-const CONTATO=""; /* e-mail para pedidos sobre dados */
+const CONTATO="vitor3678910@gmail.com"; /* e-mail para pedidos sobre dados */
 const fale=CONTATO?`Escreva para ${CONTATO}.`:"Fale com a pessoa que te enviou o link (responsável: dono do repositório vitorejesus-oss no GitHub).";
 const DOCS={priv:["Política de privacidade",[
 ["Quem responde","Este é um projeto pessoal de estudo, gratuito, sem empresa por trás. "+fale],
