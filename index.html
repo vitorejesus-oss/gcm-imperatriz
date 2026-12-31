@@ -1,5 +1,5 @@
-<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#ffb877"><meta name="apple-mobile-web-app-capable" content="yes">
+<!DOCTYPE html><html lang="pt-BR" data-theme="dark"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0f141b"><meta name="apple-mobile-web-app-capable" content="yes">
 <title>GCM Imperatriz – Banco do Vitor</title>
 <meta name="claude:search" content="Banco de questões para o concurso de Guarda Municipal de Imperatriz-MA. Permite treinar com correção, fazer simulado cronometrado, revisar erros, ver desempenho e registrar o teste físico.">
 <style>
@@ -62,7 +62,17 @@ h3{font-size:.95rem;margin:16px 0 6px;color:var(--ac)}
 .bl{background:var(--card);border:1px solid var(--tx);border-radius:14px;padding:6px 10px;width:100%}.qd svg{width:72px;color:var(--tx)}
 .so{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}footer{margin:20px 0;text-align:center}footer a{color:var(--ac);display:inline-block;padding:8px 4px}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
-</style></head><body><div id="veu"></div><aside id="lado"><nav><button data-v="home">Início</button><h4>Matérias</h4><div id="mats"></div><h4>Mais</h4><button data-v="sim">Simulado</button><button data-v="err">Erros</button><button data-v="stats">Gestão</button><button data-v="taf">TAF</button><button data-v="rank">Ranking</button><button data-v="conta">Conta</button></nav></aside><main>
+:root,:root[data-theme=light]{--bg:#f3f5f9;--card:#fff;--tx:#172233;--mu:#556274;--ac:#1a56a8;--on:#fff;--pri:#1f4e8c;--ln:#dbe2ec}
+:root[data-theme=dark]{--bg:#0f141b;--card:#171e28;--tx:#e8eef6;--mu:#9fabba;--ac:#72b4ff;--on:#fff;--pri:#2568c4;--ln:#2a3445}
+.bar .a{background:#d69a1e}.sw{padding:8px 14px}.sw svg{width:64px!important}#swt{font-size:1.5rem!important;margin-bottom:4px!important}
+.painel{display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}.painel>.c{margin:0;animation:sobe .25s ease-out}.painel h2{margin:0 0 8px}
+@keyframes sobe{from{opacity:0;transform:translateY(6px)}}@media(prefers-reduced-motion:reduce){.painel>.c{animation:none!important}}
+.kpis{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}.kpi{background:var(--bg);border-radius:10px;padding:10px}.kpi b{display:block;font-size:1.4rem}.largo{width:100%}
+.graf{width:100%;height:auto;display:block}.graf .gf{fill:var(--bg)}.graf .gr{fill:var(--ln)}.graf .ga{fill:var(--pri)}:root[data-theme=dark] .graf .gr{fill:#3b4a63}.graf text{fill:var(--mu);font-size:10px}
+.baixo.baixo{display:none}
+@media(min-width:900px){main{max-width:1060px!important}.painel{grid-template-columns:1fr 1fr;align-items:start}.painel>.c:first-child{grid-column:1/-1}.kpis{grid-template-columns:repeat(4,1fr)}}
+@media(max-width:899px){.baixo.baixo{display:grid!important;grid-template-columns:repeat(5,1fr)!important;gap:0;position:fixed;left:0;right:0;bottom:0;z-index:5;background:var(--card);border-top:1px solid var(--ln);padding:4px 2px calc(4px + env(safe-area-inset-bottom))}.baixo button{border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 0;font-size:.72rem;color:var(--mu)}.baixo button.at{color:var(--ac);border:0;font-weight:700}.baixo svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}main{padding-bottom:96px!important}#abre{display:none!important}}
+</style></head><body><div id="veu"></div><aside id="lado"><nav><button data-v="home">Painel</button><button data-v="quest">Questões</button><h4>Matérias</h4><div id="mats"></div><h4>Mais</h4><button data-v="sim">Simulado</button><button data-v="err">Erros</button><button data-v="stats">Gestão</button><button data-v="taf">TAF</button><button data-v="rank">Ranking</button><button data-v="conta">Conta</button></nav></aside><main>
 <h1>GCM Imperatriz</h1><div class="top"><button id="abre" aria-label="Abrir menu">☰ Menu</button><button id="eu">👤 Entrar</button><button id="som"></button><button id="tema"></button></div><div class="m" id="cd"></div>
 
 <div class="c sw" role="group" aria-label="Cronômetro de estudo">
@@ -336,7 +346,7 @@ return out})();
 const M={P:["Português",15],I:["Informática",10],R:["Raciocínio Lógico",7],M:["Imperatriz",8],E:["Específicos",40]};
 const $=s=>document.querySelector(s),V=$("#v");
 const id=q=>{let h=0;for(const c of (q.g?q[3]+[...q[4]].sort().join("~"):q[3]))h=(h*31+c.charCodeAt(0))|0;return"q"+h};
-const vazio=()=>({h:{},sims:[],taf:[]});let CHAVE="gcm",S=vazio();try{Object.assign(S,JSON.parse(localStorage.getItem(CHAVE)||"{}"))}catch(e){}
+const vazio=()=>({h:{},sims:[],taf:[],dias:{},ult:[]});let CHAVE="gcm",S=vazio();try{Object.assign(S,JSON.parse(localStorage.getItem(CHAVE)||"{}"))}catch(e){}
 const save=()=>{try{localStorage.setItem(CHAVE,JSON.stringify(S))}catch(e){}agenda()};
 const mix=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 const prio=l=>mix(l).sort((a,b)=>rank(a)-rank(b));
@@ -351,7 +361,7 @@ function tick(){if(!T||!T.sim||T.done)return;const s=Math.max(0,(T.end-Date.now(
 
 function el(t,txt,cls){const e=document.createElement(t);if(txt!=null)e.textContent=txt;if(cls)e.className=cls;return e}
 function btn(txt,fn,cls){const b=el("button",txt,cls);b.onclick=fn;return b}
-function rec(x){const ok=x.a===x.q[4][0],k=id(x.q),h=S.h[k]||{n:0,c:0};h.n++;h.c+=ok;h.last=ok;S.h[k]=h;save()}
+function rec(x){const ok=x.a===x.q[4][0],k=id(x.q),h=S.h[k]||{n:0,c:0};h.n++;h.c+=ok;h.last=ok;S.h[k]=h;anota(x,ok);save()}
 function show(){V.innerHTML="";const x=T.l[T.i],q=x.q,c=el("div",null,"c"),shown=x.a!=null&&(!T.sim||T.done);
 c.append(el("div",`${T.i+1}/${T.tot} · ${M[q[0]][0]} · ${q[1]} · ${q[2]}${T.sim?"":" · Nível "+["fácil","médio","difícil"][NIVEL(q)-1]}`,"m"));
 if(T.sim&&!T.done){const t=el("div","","m");t.id="t";c.append(t)}
@@ -374,8 +384,8 @@ Object.keys(by).forEach(m=>c.append(el("div",`${M[m][0]}: ${by[m][0]}/${by[m][1]
 c.append(btn("Corrigir questão por questão",()=>{T.i=0;show()},"p"));V.append(c)}
 function montar(f,seed){let z=seed*7919;const rnd=()=>seed?(z=(z*48271)%2147483647)/2147483647:Math.random();let l=[];
 for(const k in f){const a=(k==="R"?Q.concat(G):Q).filter(q=>q[0]===k);for(let i=a.length-1;i>0;i--){const j=rnd()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}l=l.concat(a.slice(0,f[k][1]))}return l}
-function go(v,m,as){aba=v;ARG=[m,as];fechaMenu();document.querySelectorAll("#lado button").forEach(b=>b.classList.toggle("at",v==="assunto"?b.dataset.a===m+"|"+as:b.dataset.v===v));const vivo=T&&T.sim&&!T.done;if(!vivo){clearInterval(timer);T=null}else T.ask=false;V.innerHTML="";const c=el("div",null,"c");V.append(c);
-if(v==="priv"||v==="termos")telaDoc(c,v);if(v==="materia")telaMateria(c,m);if(v==="assunto")telaAssunto(c,m,as);if(v==="home"){cartoes(c);c.append(el("h2","Treino misturado"));
+function go(v,m,as){aba=v;ARG=[m,as];fechaMenu();document.querySelectorAll(".baixo button").forEach(b=>b.classList.toggle("at",b.dataset.b===(["materia","assunto"].includes(v)?"quest":v)));document.querySelectorAll("#lado button").forEach(b=>b.classList.toggle("at",v==="assunto"?b.dataset.a===m+"|"+as:b.dataset.v===v));const vivo=T&&T.sim&&!T.done;if(!vivo){clearInterval(timer);T=null}else T.ask=false;V.innerHTML="";const c=el("div",null,"c");V.append(c);
+if(v==="priv"||v==="termos")telaDoc(c,v);if(v==="materia")telaMateria(c,m);if(v==="assunto")telaAssunto(c,m,as);if(v==="home")painel(c);if(v==="quest"){cartoes(c);c.append(el("h2","Treino misturado"));
 const a=el("select"),b=el("select"),n=el("select");a.add(new Option("Todas as matérias",""));for(const k in M)a.add(new Option(M[k][0],k));
 b.add(new Option("Todos os estilos",""));[...new Set(Q.map(q=>q[2]))].sort().forEach(t=>b.add(new Option(t,t)));
 [10,20,40,999].forEach(k=>n.add(new Option(k===999?"Todas":k+" questões",k)));
@@ -449,7 +459,7 @@ firebase.initializeApp(window.FIREBASE_CONFIG);FB={auth:firebase.auth(),db:fireb
 function quem(){$("#eu").textContent=U?"👤 "+(U.displayName||"Conta"):"👤 Entrar"}
 function ler(k){const o=vazio();try{Object.assign(o,JSON.parse(localStorage.getItem(k)||"{}"))}catch(e){}return o}
 function junta(a,b){const r=Object.assign(vazio(),a);r.h=Object.assign({},a.h);for(const k in b.h||{})if(!r.h[k]||b.h[k].n>r.h[k].n)r.h[k]=b.h[k];
-for(const f of["sims","taf"]){const m=new Map();[...(a[f]||[]),...(b[f]||[])].forEach(x=>m.set(JSON.stringify(x),x));r[f]=[...m.values()]}r.sexo=a.sexo||b.sexo;r.rank=a.rank!==undefined?a.rank:b.rank;return r}
+for(const f of["sims","taf"]){const m=new Map();[...(a[f]||[]),...(b[f]||[])].forEach(x=>m.set(JSON.stringify(x),x));r[f]=[...m.values()]}r.sexo=a.sexo||b.sexo;r.meta=a.meta||b.meta;r.dias=juntaDias(a.dias,b.dias);{const u=new Map([...(a.ult||[]),...(b.ult||[])].map(x=>[x[0]+x[2],x]));r.ult=[...u.values()].sort((x,y)=>y[0]-x[0]).slice(0,60)}r.rank=a.rank!==undefined?a.rank:b.rank;return r}
 async function entrar(u){if(!u&&!U){quem();return}const mudou=!u||!U||U.uid!==u.uid;clearTimeout(sy);sy=0;pronto=false;U=u;if(mudou){T=null;clearInterval(timer)}
 if(!u){CHAVE="gcm";S=ler(CHAVE);quem();go("conta");return}
 CHAVE="gcm_"+u.uid;S=ler(CHAVE);quem();const tela=()=>{if(!T)go(aba,...ARG)};tela();
@@ -485,14 +495,14 @@ function swDraw(){const hoje=new Date().toLocaleDateString("pt-BR");if(C.total==
 const s=Math.max(0,(C.acc+(C.start?Date.now()-C.start:0))/1000|0);$("#swt").textContent=[s/3600|0,s/60%60|0,s%60].map(v=>String(v).padStart(2,"0")).join(":");
 $("#hs").setAttribute("transform",`rotate(${s%60*6} 50 50)`);$("#hm").setAttribute("transform",`rotate(${s/10%360} 50 50)`);$("#hh").setAttribute("transform",`rotate(${s/120%360} 50 50)`);
 $("#swb").textContent=C.start?"Pausar":s?"Continuar":"Iniciar";$("#swz").textContent=zk?"Desfazer":"Zerar";$("#swz").disabled=!zk&&!C.start&&!C.acc}
-function swSave(){try{localStorage.setItem("gcm_timer",JSON.stringify(C))}catch(e){}swDraw()}
+function swSave(){try{localStorage.setItem("gcm_timer",JSON.stringify(C))}catch(e){}anotaTempo();swDraw()}
 $("#swb").onclick=()=>{swDraw();if(C.start){C.acc+=Date.now()-C.start;C.total+=Date.now()-C.start;C.start=0}else C.start=Date.now();zk=null;clearTimeout(zt);swSave()};
 $("#swz").onclick=()=>{clearTimeout(zt);if(zk){C=zk;zk=null;swSave();return}
 swDraw();const antes={...C};if(C.start)C.total+=Date.now()-C.start;C.acc=0;C.start=0;zk=antes;swSave();
 zt=setTimeout(()=>{zk=null;swDraw()},5000)};
 setInterval(swDraw,1000);swDraw();
 const H=document.documentElement,escuro=()=>H.dataset.theme?H.dataset.theme==="dark":matchMedia("(prefers-color-scheme: dark)").matches,rot=()=>$("#tema").textContent=escuro()?"Modo claro":"Modo escuro";
-try{const t=localStorage.getItem("gcm_tema");if(t)H.dataset.theme=t}catch(e){}rot();
+try{const t=localStorage.getItem("gcm_tema");H.dataset.theme=t||"dark"}catch(e){H.dataset.theme="dark"}rot();
 $("#tema").onclick=()=>{H.dataset.theme=escuro()?"light":"dark";try{localStorage.setItem("gcm_tema",H.dataset.theme)}catch(e){}rot()};
 document.querySelectorAll("nav button[data-v]").forEach(b=>b.onclick=()=>go(b.dataset.v));$("#eu").onclick=()=>go("conta");
 let ARG=[];
@@ -506,7 +516,7 @@ E:[["Constitucional e segurança pública",["Constituição","STF","SUSP"]],["Gu
 const doTema=(m,a)=>Q.concat(G).filter(q=>q[0]===m&&q[1]===a);
 function grupos(m){const tem=[...new Set(Q.concat(G).filter(q=>q[0]===m).map(q=>q[1]))],l=SUB[m].map(([g,a])=>[g,a.filter(x=>tem.includes(x))]).filter(g=>g[1].length),fora=tem.filter(x=>!l.some(g=>g[1].includes(x)));if(fora.length)l.push(["Outros",fora]);return l}
 function fechaMenu(){document.body.classList.remove("menu")}
-function telaMateria(c,m){const L=porAssunto();c.append(btn("← Matérias",()=>go("home"),"mini"),el("h2",M[m][0]),el("p",`${M[m][1]} questões na prova. Escolha o assunto.`,"m"));
+function telaMateria(c,m){const L=porAssunto();c.append(btn("← Matérias",()=>go("quest"),"mini"),el("h2",M[m][0]),el("p",`${M[m][1]} questões na prova. Escolha o assunto.`,"m"));
 for(const[g,as]of grupos(m)){c.append(el("h3",g));for(const a of as){const o=L.find(x=>x.m===m&&x.a===a),b=btn("",()=>go("assunto",m,a),"as");b.append(el("span",a),el("span",`${o.tot} questões · ${o.v?o.dom+"%":"novo"}`,"m"));c.append(b)}}}
 function telaAssunto(c,m,a){const l=doTema(m,a),o=porAssunto().find(x=>x.m===m&&x.a===a),vivo=T&&T.sim&&!T.done;
 c.append(btn("← "+M[m][0],()=>go("materia",m),"mini"),el("h2",a),el("p",`${l.length} questões · domínio ${o.dom}% (${o.niv})`,"m"),barra(o.dom));
@@ -572,5 +582,37 @@ termos:["Termos de uso",[
 ["Ranking","É só motivação. Contas com fraude ou abuso podem ser removidas."],
 ["Mudanças","O site pode mudar ou sair do ar sem aviso. Use o backup na aba Gestão."]]]};
 function telaDoc(c,k){const[t,l]=DOCS[k];c.append(el("h2",t),el("p","Atualizado em 30/12/2026.","m"));l.forEach(([h,p])=>c.append(el("h3",h),el("p",p)))}
-document.querySelectorAll("[data-doc]").forEach(a=>a.onclick=e=>{e.preventDefault();go(a.dataset.doc);scrollTo(0,0)});document.querySelectorAll("#v select").forEach(s=>s.setAttribute("aria-label","Filtro"));menu();go("home");ligar();
+document.querySelectorAll("[data-doc]").forEach(a=>a.onclick=e=>{e.preventDefault();go(a.dataset.doc);scrollTo(0,0)});document.querySelectorAll("#v select").forEach(s=>s.setAttribute("aria-label","Filtro"));/* ===== Painel (dados reais: S.dias, S.ult, S.h) ===== */
+const diaK=(d=new Date())=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+const diaAtras=n=>{const d=new Date();d.setDate(d.getDate()-n);return d};
+const doDia=k=>(S.dias||{})[k]||{r:0,c:0,s:0};
+const tempo=s=>{const m=Math.floor(s/60);return m<60?m+" min":Math.floor(m/60)+" h "+m%60+" min"};
+const hojeSeg=()=>{const h=new Date().toLocaleDateString("pt-BR");return((C.day===h?C.acc:0)+(C.start?Date.now()-C.start:0))/1000};
+function sequencia(){let n=0,i=doDia(diaK()).r?0:1;while(doDia(diaK(diaAtras(i))).r){n++;i++}return n}
+function card(t){const d=el("section",null,"c");if(t)d.append(el("h2",t));return d}
+function kpi(v,r){const d=el("div",null,"kpi");d.append(el("b",v),el("span",r,"m"));return d}
+function meta(box,rot,feito,alvo){box.append(el("div",`${rot}: ${feito} de ${alvo}${feito>=alvo?" ✔":""}`),barra(Math.min(100,Math.round(100*feito/alvo))))}
+function grafico(){const NS="http://www.w3.org/2000/svg",l=[...Array(14)].map((_,i)=>{const d=diaAtras(13-i);return{d,...doDia(diaK(d))}}),max=Math.max(10,...l.map(x=>x.r)),s=document.createElementNS(NS,"svg");
+s.setAttribute("viewBox","0 0 336 150");s.setAttribute("role","img");s.setAttribute("aria-label","Questões por dia nos últimos 14 dias: "+l.filter(x=>x.r).map(x=>`dia ${x.d.getDate()}, ${x.r} questões, ${Math.round(100*x.c/x.r)}% de acerto`).join("; "));s.classList.add("graf");
+const add=(tag,at,txt)=>{const e=document.createElementNS(NS,tag);for(const k in at)e.setAttribute(k,at[k]);if(txt!=null)e.textContent=txt;s.append(e)};
+l.forEach((x,i)=>{const X=i*24+3,h=x.r/max*100,hc=x.r?h*x.c/x.r:0;add("rect",{x:X,y:20,width:18,height:100,rx:4,class:"gf"});if(x.r){add("rect",{x:X,y:120-h,width:18,height:h,rx:4,class:"gr"});add("rect",{x:X,y:120-hc,width:18,height:hc,rx:4,class:"ga"});add("text",{x:X+9,y:115-h,"text-anchor":"middle"},x.r)}add("text",{x:X+9,y:138,"text-anchor":"middle"},x.d.getDate())});return s}
+function fracos(){return porAssunto().filter(o=>o.n>=5&&o.c/o.n<.6).sort((a,b)=>a.c/a.n-b.c/b.n).slice(0,3)}
+function painel(c){c.className="painel";const hs=Object.values(S.h),n=hs.reduce((a,h)=>a+h.n,0),ac=hs.reduce((a,h)=>a+h.c,0),hoje=doDia(diaK()),sem=[...Array(7)].map((_,i)=>doDia(diaK(diaAtras(i)))),soma=k=>sem.reduce((a,x)=>a+(x[k]||0),0),M_=S.meta||{d:30,s:150},seq=sequencia();
+const topo=card(),ks=el("div",null,"kpis");ks.append(kpi(String(n),"respostas"),kpi(n?Math.round(100*ac/n)+"%":"—","de acerto"),kpi(tempo((C.total+(C.start?Date.now()-C.start:0))/1000),"no cronômetro"),kpi("🔥 "+seq,seq===1?"dia seguido":"dias seguidos"));topo.append(ks,btn(n?"Continuar estudando":"Começar a estudar",()=>go("quest"),"p largo"));c.append(topo);
+const m=card("Metas");meta(m,"Questões hoje",hoje.r,M_.d);meta(m,"Questões em 7 dias",soma("r"),M_.s);
+const det=el("details");det.append(el("summary","Mudar metas"));const campos=[["Por dia",M_.d],["Por semana",M_.s]].map(([t,v])=>{const l=el("label",t,"lb"),i=el("input");i.type="number";i.min="1";i.inputMode="numeric";i.value=v;l.append(i);det.append(l);return i});det.append(btn("Salvar metas",()=>{const d=Math.round(+campos[0].value),s=Math.round(+campos[1].value);if(d>0&&s>0){S.meta={d,s};save();go("home")}}));m.append(det);c.append(m);
+const g=card("Evolução em 14 dias");g.append(grafico(),el("p",Object.keys(S.dias||{}).length?"Barra inteira: respondidas. Parte forte: acertos.":"O gráfico começa a encher com as próximas respostas. O que você fez antes não tem data registrada.","m"));c.append(g);
+const r=card("Resumo dos últimos 7 dias");r.append(el("p",`${soma("r")} respostas · ${soma("r")?Math.round(100*soma("c")/soma("r"))+"% de acerto":"sem acerto a calcular"} · ${tempo(sem.reduce((a,x,i)=>a+(i?x.s||0:hojeSeg()),0))} de estudo · ${sem.filter(x=>x.r).length} dias ativos`));c.append(r);
+const erros=Q.concat(G).filter(q=>S.h[id(q)]&&!S.h[id(q)].last),p=card("Para revisar");p.append(el("p",erros.length?`${erros.length} questões com erro na última tentativa.`:"Nenhum erro pendente."));if(erros.length)p.append(btn("Refazer erros",()=>start(mix(erros),false,"",false,20),"p"));c.append(p);
+const f=card("Pontos fracos"),L=fracos();if(!L.length)f.append(el("p","Nenhum assunto com menos de 60% de acerto (conto só a partir de 5 respostas).","m"));
+L.forEach(o=>{const d=el("div",null,"it");d.append(el("b",o.a),el("div",`${M[o.m][0]} · ${o.c} de ${o.n} certas (${Math.round(100*o.c/o.n)}%)`,"m"),btn("Treinar 10",()=>start(prio(doTema(o.m,o.a)),false,"",false,10),"mini"));f.append(d)});c.append(f);
+const dm=card("Domínio por matéria"),T_=porAssunto();for(const k in M){const l=T_.filter(o=>o.m===k),w=l.reduce((a,o)=>a+Math.min(20,o.tot),0),d=Math.round(l.reduce((a,o)=>a+o.dom*Math.min(20,o.tot),0)/w);dm.append(el("div",`${M[k][0]}: ${d}%`),barra(d))}dm.append(btn("Ver gestão completa",()=>go("stats"),"mini"));c.append(dm);
+const u=card("Últimas atividades"),gr=new Map();(S.ult||[]).forEach(([t,m_,a,ok])=>{const k=new Date(t).toLocaleDateString("pt-BR")+" · "+a,o=gr.get(k)||[0,0];o[0]+=ok;o[1]++;gr.set(k,o)});
+if(!gr.size)u.append(el("p","Ainda sem registros.","m"));[...gr].slice(0,6).forEach(([k,[ok,t]])=>u.append(el("div",`${k}: ${ok}/${t} certas`,"it")));c.append(u)}
+function anota(x,ok){const k=diaK();S.dias=S.dias||{};const d=S.dias[k]=S.dias[k]||{r:0,c:0,s:0};d.r++;d.c+=ok?1:0;S.ult=[[Date.now(),x.q[0],x.q[1],ok?1:0],...(S.ult||[])].slice(0,60)}
+function anotaTempo(){const s=Math.round(hojeSeg());const k=diaK();S.dias=S.dias||{};if(!s&&!S.dias[k])return;(S.dias[k]=S.dias[k]||{r:0,c:0,s:0}).s=s;save()}
+function juntaDias(a,b){const r={};for(const o of[a||{},b||{}])for(const k in o){const v=o[k],x=r[k];r[k]=!x?{...v}:{r:Math.max(x.r,v.r),c:v.r>x.r?v.c:x.c,s:Math.max(x.s||0,v.s||0)}}return r}
+function barraBaixo(){const I={home:"M3 11 12 4l9 7v9h-6v-6H9v6H3z",quest:"M5 3h14v18H5zM8 8h8M8 12h8M8 16h5",sim:"M12 8v5l3 2M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18",err:"M4 12a8 8 0 1 0 3-6M4 4v4h4",menu:"M4 7h16M4 12h16M4 17h16"},n=el("nav",null,"baixo");n.setAttribute("aria-label","Navegação principal");
+for(const[v,t]of[["home","Painel"],["quest","Questões"],["sim","Simulado"],["err","Erros"],["menu","Menu"]]){const b=btn("",()=>{if(v==="menu")document.body.classList.toggle("menu");else{go(v);scrollTo(0,0)}});b.dataset.b=v;b.innerHTML=`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${I[v]}"/></svg><span>${t}</span>`;n.append(b)}document.body.append(n)}
+barraBaixo();menu();go("home");ligar();
 </script></body></html>
